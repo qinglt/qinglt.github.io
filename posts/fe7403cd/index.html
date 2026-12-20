@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>stream流学习 | 情话dr の Blog</title><meta name="author" content="情话dr"><meta name="copyright" content="情话dr"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Stream流 Java8中的Stream尽管被称作为“流”，但它和文件流、字符流、字节流完全没有任何关系。Stream流使程序员得以站在更高的抽象层次上对集合进行操作[1]。也就是说Java8中新引入的Stream流是针对集合的操作。  1 迭代我们在使用集合时，最常用的就是迭代。 1234567public int calcSum(List&lt;Integer&gt; list) &amp;#123">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stream流学习">
+<meta property="og:url" content="https://qinglt.github.io/posts/fe7403cd/index.html">
+<meta property="og:site_name" content="情话dr の Blog">
+<meta property="og:description" content="Stream流 Java8中的Stream尽管被称作为“流”，但它和文件流、字符流、字节流完全没有任何关系。Stream流使程序员得以站在更高的抽象层次上对集合进行操作[1]。也就是说Java8中新引入的Stream流是针对集合的操作。  1 迭代我们在使用集合时，最常用的就是迭代。 1234567public int calcSum(List&lt;Integer&gt; list) &amp;#123">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://qinglt.github.io/images/articles_bg03.jpg">
+<meta property="article:published_time" content="2022-05-15T03:45:57.000Z">
+<meta property="article:modified_time" content="2022-05-15T03:55:15.000Z">
+<meta property="article:author" content="情话dr">
+<meta property="article:tag" content="stream流">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://qinglt.github.io/images/articles_bg03.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "stream流学习",
+  "url": "https://qinglt.github.io/posts/fe7403cd/",
+  "image": "https://qinglt.github.io/images/articles_bg03.jpg",
+  "datePublished": "2022-05-15T03:45:57.000Z",
+  "dateModified": "2022-05-15T03:55:15.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "情话dr",
+      "url": "https://qinglt.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/images/favicon.ico"><link rel="canonical" href="https://qinglt.github.io/posts/fe7403cd/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'stream流学习',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/default.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">22</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">20</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">10</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/images/articles_bg03.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/images/logo.png" alt="Logo"><span class="site-name">情话dr の Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">stream流学习</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">stream流学习</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-05-15T03:45:57.000Z" title="发表于 2022-05-15 11:45:57">2022-05-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2022-05-15T03:55:15.000Z" title="更新于 2022-05-15 11:55:15">2022-05-15</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Java/">Java</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">5539</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>23 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="Stream流"><a href="#Stream流" class="headerlink" title="Stream流"></a>Stream流</h1><blockquote>
+<p>Java8中的Stream尽管被称作为“流”，但它和文件流、字符流、字节流<strong>完全没有任何关系</strong>。Stream流使程序员得以站在更高的抽象层次上对集合进行操作[<a target="_blank" rel="noopener" href="https://www.cnblogs.com/yulinfeng/p/12561664.html#fn1">1]</a>。也就是说Java8中新引入的Stream流是针对集合的操作。</p>
+</blockquote>
+<h2 id="1-迭代"><a href="#1-迭代" class="headerlink" title="1 迭代"></a>1 迭代</h2><p>我们在使用集合时，最常用的就是迭代。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">int</span> <span class="title function_">calcSum</span><span class="params">(List&lt;Integer&gt; list)</span> &#123;</span><br><span class="line">    <span class="type">int</span> <span class="variable">sum</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; list.size(); i++) &#123;</span><br><span class="line">        sum += list.get(i);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> sum;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>例如，我们可能会对集合中的元素累加并返回结果。这段代码由于for循环的样板代码并不能很清晰的传达程序员的意图。也就是说，实际上除了方法名叫“计算总和”，程序员必须阅读整个循环体才能理解。你可能觉得一眼就能理解上述代码的意图，但如果碰上下面的代码，你还能一眼理解吗？</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">Map</span>&lt;Long, List&lt;Student&gt;&gt; <span class="title function_">useFor</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="type">Map</span>&lt;Long, List&lt;Student&gt;&gt; <span class="variable">map</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">    <span class="keyword">for</span> (Student student : students) &#123;</span><br><span class="line">        <span class="type">List</span>&lt;Student&gt; <span class="variable">list</span> <span class="operator">=</span> map.get(student.getStudentNumber());</span><br><span class="line">        <span class="keyword">if</span> (list == <span class="literal">null</span>) &#123;</span><br><span class="line">            list = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">            map.put(student.getStudentNumber(), list);</span><br><span class="line">        &#125;</span><br><span class="line">        list.add(student);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> map;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>阅读完这个循环体以及包含的if判断条件，大概可以知道这是想使用“studentNumber”对“Student”对象分组。这段代码在Stream进行重构后，将会变得非常简洁和<strong>易读</strong>。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">Map</span>&lt;Long, List&lt;Student&gt;&gt; <span class="title function_">useStreamByGroup</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="type">Map</span>&lt;Long, List&lt;Student&gt;&gt; <span class="variable">map</span> <span class="operator">=</span> students.stream().collect(Collectors.groupingBy(Student::getStudentNumber));</span><br><span class="line">    <span class="keyword">return</span> map;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当第一次看到这样的写法时，可能会认为这样的代码可读性不高，不容易测试。我相信，当你在学习掌握Stream后会重新改变对它的看法。</p>
+<h2 id="2-Stream"><a href="#2-Stream" class="headerlink" title="2 Stream"></a>2 Stream</h2><h3 id="2-1-创建"><a href="#2-1-创建" class="headerlink" title="2.1 创建"></a>2.1 创建</h3><p>要想使用Stream，首先要创建一个流，创建流最常用的方式是直接调用集合的<code>stream</code>方法。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过集合构造流</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">void</span> <span class="title function_">createByCollection</span><span class="params">()</span> &#123;</span><br><span class="line">    <span class="type">List</span>&lt;Integer&gt; <span class="variable">list</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">    <span class="type">Stream</span>&lt;Integer&gt; <span class="variable">stream</span> <span class="operator">=</span> list.stream();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>也能通过数组构造一个流。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过数组构造流</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">void</span> <span class="title function_">createByArrays</span><span class="params">()</span> &#123;</span><br><span class="line">    <span class="type">Integer</span>[] <span class="variable">intArrays</span> <span class="operator">=</span> &#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">    <span class="type">Stream</span>&lt;Integer&gt; <span class="variable">stream</span> <span class="operator">=</span> Stream.of(intArrays);</span><br><span class="line">    <span class="type">Stream</span>&lt;Integer&gt; <span class="variable">stream1</span> <span class="operator">=</span> Arrays.stream(intArrays);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>学习Stream流，掌握集合创建流就足够了。</p>
+<h3 id="2-2-使用"><a href="#2-2-使用" class="headerlink" title="2.2 使用"></a>2.2 使用</h3><p>对于Stream流操作共分为两个大类：<strong>惰性求值</strong>、<strong>及时求值</strong>。</p>
+<p>所谓惰性求值，指的是操作最终不会产生新的集合。及时求值，指的是操作会产生新的集合。举以下示例加以说明：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过for循环过滤元素返回新的集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> list 待过滤的集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 过滤后的集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">List</span>&lt;Integer&gt; <span class="title function_">filterByFor</span><span class="params">(List&lt;Integer&gt; list)</span> &#123;</span><br><span class="line">    <span class="type">List</span>&lt;Integer&gt; <span class="variable">filterList</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (Integer number : list) &#123;</span><br><span class="line">        <span class="keyword">if</span> (number &gt; <span class="number">1</span>) &#123;</span><br><span class="line">            filterList.add(number);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> filterList;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>通过for循环过滤元素返回新的集合，这里的“过滤”表示排除不符合条件的元素。我们使用Stream流过滤并返回新的集合：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream流过滤元素返回新的集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> list 待过滤的集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 新的集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">List</span>&lt;Integer&gt; <span class="title function_">filterByStream</span><span class="params">(List&lt;Integer&gt; list)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> list.stream()</span><br><span class="line">            .filter(number -&gt; number &gt; <span class="number">1</span>)</span><br><span class="line">            .collect(Collectors.toList());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>Stream操作时，先调用了<code>filter</code>方法传入了一个Lambda表达式代表过滤规则，后调用了<code>collect</code>方法表示将流转换为List集合。</p>
+<p>按照常理来想，一个方法调用完后，接着又调用了一个方法，看起来好像做了两次循环，把问题搞得更复杂了。但实际上，这里的<code>filter</code>操作是<strong>惰性求值</strong>，它并不会返回新的集合，这就是Stream流设计精妙的地方。既能在保证可读性的同时，也能保证性能不会受太大影响。</p>
+<p>所以使用Stream流的理想方式就是，<strong>形成一个惰性求值的链，最后用一个及早求值的操作返回想要的结果。</strong></p>
+<p>我们不需要去记哪些方法是惰性求值，如果方法的返回值是Stream那么它代表的就是惰性求值。如果返回另外一个值或空，那么它代表的就是及早求值。</p>
+<h3 id="2-3-常用的Stream操作"><a href="#2-3-常用的Stream操作" class="headerlink" title="2.3 常用的Stream操作"></a>2.3 常用的Stream操作</h3><h4 id="map"><a href="#map" class="headerlink" title="map"></a>map</h4><p>map操作不好理解，它很容易让人以为这是一个转换为Map数据结构的操作。实际上他是将集合中的元素类型，转换为另外一种数据类型。</p>
+<p>例如，你想将“学生”类型的集合转换为只有“学号”类型的集合，应该怎么做？</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过for循环提取学生学号集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> list 学生对象集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 学生学号集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">List</span>&lt;Long&gt; <span class="title function_">fetchStudentNumbersByFor</span><span class="params">(List&lt;Student&gt; list)</span> &#123;</span><br><span class="line">    <span class="type">List</span>&lt;Long&gt; <span class="variable">numbers</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">    <span class="keyword">for</span> (Student student : list) &#123;</span><br><span class="line">        numbers.add(student.getStudentNumber());</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> numbers;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这是只借助JDK的“传统”方式。如果使用Stream则可以直接通过<code>map</code>操作来获取只包含学生学号的集合。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream map提取学生学号集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> list 学生对象集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 学生学号集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">List</span>&lt;Long&gt; <span class="title function_">fetchStudentNumbersByStreamMap</span><span class="params">(List&lt;Student&gt; list)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> list.stream()</span><br><span class="line">               .map(Student::getStudentNumber)</span><br><span class="line">               .collect(Collectors.toList());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>map</code>传入的是一个方法，同样可以理解为传入的是一个“行为”，在这里我们传入方法“getStudentNumber”表示将通过这个方法进行转换分类。</p>
+<blockquote>
+<p>“Student::getStudentNumber”叫<strong>方法引用</strong>，它是“student -&gt; student.getStudentNumber()”的简写。表示<strong>直接引用已有Java类或对象的方法或构造器</strong>。在这里我们是需要传入“getStudentNumber”方法，在有的地方，你可能会看到这样的代码“Student::new”，new调用的就是构造方法，表示创建一个对象。方法引用，可以将我们的代码变得更加紧凑简洁。</p>
+</blockquote>
+<p>我们再举一个例子，将小写的字符串集合转换为大写字符串集合。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream map操作将小写的字符串集合转换为大写</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> list 小写字符串集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 大写字符串集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">List</span>&lt;String&gt; <span class="title function_">toUpperByStreamMap</span><span class="params">(List&lt;String&gt; list)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> list.stream()</span><br><span class="line">               .map(String::toUpperCase)</span><br><span class="line">               .collect(Collectors.toList());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="filter"><a href="#filter" class="headerlink" title="filter"></a>filter</h4><p><code>filter</code>，过滤。这里的过滤含义是“排除不符合某个条件的元素”，也就是返回true的时候保留，返回false排除。</p>
+<p>我们仍然以“学生”对象为例，要排除掉分数低于60分的学生。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过for循环筛选出分数大于60分的学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 待过滤的学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 分数大于60分的学生集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">List</span>&lt;Student&gt; <span class="title function_">fetchPassedStudentsByFor</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="type">List</span>&lt;Student&gt; <span class="variable">passedStudents</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">    <span class="keyword">for</span> (Student student : students) &#123;</span><br><span class="line">        <span class="keyword">if</span> (student.getScore().compareTo(<span class="number">60.0</span>) &gt;= <span class="number">0</span>) &#123;</span><br><span class="line">            passedStudents.add(student);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> passedStudents;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这是我们通常的实现方式，通过for循环能解决“一切”问题，如果使用Stream filter一行就搞定。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream filter筛选出分数大于60分的学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 待过滤的学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 分数大于60分的学生集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">List</span>&lt;Student&gt; <span class="title function_">fetchPassedStudentsByStreamFilter</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .filter(student -&gt; student.getScore().compareTo(<span class="number">60.0</span>) &gt;= <span class="number">0</span>)</span><br><span class="line">            .collect(Collectors.toList());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="sorted"><a href="#sorted" class="headerlink" title="sorted"></a>sorted</h4><p>排序，也是日常最常用的操作之一。我们常常会把数据按照修改或者创建时间的倒序、升序排列，这步操作通常会放到SQL语句中。但如果实在是遇到要对集合进行排序时，我们通常也会使用<code>Comparator.sort</code>静态方法进行排序，如果是复杂的对象排序，还需要实现<code>Comparator</code>接口。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Collections.sort静态方法 + Comparator匿名内部类对学生成绩进行排序</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 待排序学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 排好序的学生集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">List</span>&lt;Student&gt; <span class="title function_">sortedByComparator</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    Collections.sort(students, <span class="keyword">new</span> <span class="title class_">Comparator</span>&lt;Student&gt;() &#123;</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">compare</span><span class="params">(Student student1, Student student2)</span> &#123;</span><br><span class="line">            <span class="keyword">return</span> student1.getScore().compareTo(student2.getScore());</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;);</span><br><span class="line">    <span class="keyword">return</span> students;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>关于<code>Comparator</code>可以查看这篇文章《<a target="_blank" rel="noopener" href="https://www.cnblogs.com/yulinfeng/p/8460569.html">似懂非懂的Comparable与Comparator</a>》。简单来讲，我们需要实现<code>Compartor</code>接口的<code>compare</code>方法，这个方法有两个参数用于比较，返回1代表前者大于后者，返回0代表前者等于后者，返回-1代表前者小于后者。</p>
+</blockquote>
+<p>当然我们也可以手动实现冒泡算法对学生成绩进行排序，不过这样的代码大多出现在课堂教学中。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 使用冒泡排序算法对学生成绩进行排序</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 待排序学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 排好序的学生集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">List</span>&lt;Student&gt; <span class="title function_">sortedByFor</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; students.size() - <span class="number">1</span>; i++) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> <span class="number">0</span>; j &lt; students.size() - <span class="number">1</span> - i; j++) &#123;</span><br><span class="line">            <span class="keyword">if</span> (students.get(j).getScore().compareTo(students.get(j + <span class="number">1</span>).getScore()) &gt; <span class="number">0</span>) &#123;</span><br><span class="line">                <span class="type">Student</span> <span class="variable">temp</span> <span class="operator">=</span> students.get(j);</span><br><span class="line">                students.set(j, students.get(j + <span class="number">1</span>));</span><br><span class="line">                students.set(j + <span class="number">1</span>, temp);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> students;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在使用Stream sorted后，你会发现代码将变得无比简洁。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream sorted对学生成绩进行排序</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 待排序学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 排好序的学生集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">List</span>&lt;Student&gt; <span class="title function_">sortedByStreamSorted</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">                   .sorted(Comparator.comparing(Student::getScore))</span><br><span class="line">                   .collect(Collectors.toList());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>简洁的后果就是，代码变得不那么好读，其实并不是代码的可读性降低了，而只是代码不是按照你的习惯去写的。而大部分人恰好只习惯墨守成规，而不愿意接受新鲜事物。</p>
+<p>上面的排序是按照从小到大排序，如果想要从大到小应该如何修改呢？</p>
+<p><code>Compartor.sort</code>方法和for循环调换if参数的位置即可。</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">return</span> student1.getScore().compareTo(student2.getScore()); </span><br><span class="line">修改为</span><br><span class="line"><span class="keyword">return</span> student2.getScore().compareTo(student1.getScore());</span><br><span class="line"><span class="keyword">if</span> (students.<span class="keyword">get</span>(j).getScore().compareTo(students.<span class="keyword">get</span>(j + <span class="number">1</span>).getScore()) &gt; <span class="number">0</span>)</span><br><span class="line">修改为</span><br><span class="line"><span class="keyword">if</span> (students.<span class="keyword">get</span>(j).getScore().compareTo(students.<span class="keyword">get</span>(j + <span class="number">1</span>).getScore()) &lt; <span class="number">0</span>)</span><br></pre></td></tr></table></figure>
+
+<p>这改动看起来很简单，但如果这是一段<strong>没有注释并且不是你本人写的代码</strong>，你能一眼知道是按降序还是升序排列吗？你还能说这是可读性强的代码吗？</p>
+<p>如果是Stream操作。</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">return students<span class="selector-class">.stream</span>()</span><br><span class="line">               <span class="selector-class">.sorted</span>(Comparator<span class="selector-class">.comparing</span>(Student::getScore))</span><br><span class="line">               .<span class="built_in">collect</span>(Collectors.<span class="built_in">toList</span>());</span><br><span class="line">修改为</span><br><span class="line">return students<span class="selector-class">.stream</span>()</span><br><span class="line">               <span class="selector-class">.sorted</span>(Comparator<span class="selector-class">.comparing</span>(Student::getScore).<span class="built_in">reversed</span>())</span><br><span class="line">               .<span class="built_in">collect</span>(Collectors.<span class="built_in">toList</span>());</span><br></pre></td></tr></table></figure>
+
+<p>这就是<strong>声明式编程</strong>，你只管叫它做什么，而不像<strong>命令式编程</strong>叫它如何做。</p>
+<h4 id="reduce"><a href="#reduce" class="headerlink" title="reduce"></a>reduce</h4><p><code>reduce</code>是将传入一组值，根据计算模型输出一个值。例如求一组值的最大值、最小值、和等等。</p>
+<p>不过使用和读懂<code>reduce</code>还是比较晦涩，如果是简单最大值、最小值、求和计算，Stream已经为我们提供了更简单的方法。如果是复杂的计算，可能为了代码的可读性和维护性还是建议用传统的方式表达。</p>
+<p>我们来看几个使用<code>reduce</code>进行累加例子。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * Optional&lt;T&gt; reduce(BinaryOperator&lt;T&gt; accumulator);</span></span><br><span class="line"><span class="comment"> * 使用没有初始值对集合中的元素进行累加</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> numbers 集合元素</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 累加结果</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Integer</span> <span class="title function_">calcTotal</span><span class="params">(List&lt;Integer&gt; numbers)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> numbers.stream()</span><br><span class="line">            .reduce((total, number) -&gt; total + number).get();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>reduce</code>有3个重载方法，<br>第一个例子调用的是<code>Optional&lt;T&gt; reduce(BinaryOperator&lt;T&gt; accumulator);</code>它只有<code>BinaryOperator</code>一个参数，这个接口是一个<strong>函数接口</strong>，代表它可以接收一个Lambda表达式，它继承自<code>BiFunction</code>函数接口，在<code>BiFunction</code>接口中，只有一个方法：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@FunctionalInterface</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">BiFunction</span>&lt;T, U, R&gt; &#123;</span><br><span class="line">    <span class="type">R</span> <span class="title function_">apply</span><span class="params">(T t, U u)</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这个方法有两个参数。也就是说，传入<code>reduce</code>的Lambda表达式需要“实现”这个方法。如果不理解这是什么意思，我们可以抛开Lambda表达式，从纯粹传统的接口角度去理解。</p>
+<p>首先，<code>Optional&lt;T&gt; reduce(BinaryOperator&lt;T&gt; accumulator);</code>方法接收<code>BinaryOperator</code>类型的对象，而<code>BinaryOperator</code>是一个接口并且继承自<code>BiFunction</code>接口，而在<code>BiFunction</code>中只有一个方法定义<code>R apply(T t, U u)</code>，也就是说我们需要实现<code>apply</code>方法。</p>
+<p>其次，接口需要被实现，我们不妨传入一个匿名内部类，并且实现<code>apply</code>方法。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="type">Integer</span> <span class="title function_">calcTotal</span><span class="params">(List&lt;Integer&gt; numbers)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> numbers.stream()</span><br><span class="line">            .reduce(<span class="keyword">new</span> <span class="title class_">BinaryOperator</span>&lt;Integer&gt;() &#123;</span><br><span class="line">                <span class="meta">@Override</span></span><br><span class="line">                <span class="keyword">public</span> <span class="type">Integer</span> <span class="title function_">apply</span><span class="params">(Integer integer, Integer integer2)</span> &#123;</span><br><span class="line">                    <span class="keyword">return</span> integer + integer2;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;).get();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>最后，我们在将匿名内部类改写为Lambda风格的代码，箭头左边是参数，右边是函数主体。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="type">Integer</span> <span class="title function_">calcTotal</span><span class="params">(List&lt;Integer&gt; numbers)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> numbers.stream()</span><br><span class="line">            .reduce((total, number) -&gt; total + number).get();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>至于为什么两个参数相加最后就是不断累加的结果，这就是<code>reduce</code>的内部实现了。</p>
+<p>接着看第二个例子：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * T reduce(T identity, BinaryOperator&lt;T&gt; accumulator);</span></span><br><span class="line"><span class="comment"> * 赋初始值为1，对集合中的元素进行累加</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> numbers 集合元素</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 累加结果</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Integer</span> <span class="title function_">calcTotal2</span><span class="params">(List&lt;Integer&gt; numbers)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> numbers.stream()</span><br><span class="line">            .reduce(<span class="number">1</span>, (total, number) -&gt; total + number);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>第二个例子调用的是<code>reduce</code>的<code>T reduce(T identity, BinaryOperator&lt;T&gt; accumulator);</code>重载方法，相比于第一个例子，它多了一个参数“identity”，这是进行后续计算的初始值，<code>BinaryOperator</code>和第一个例子一样。</p>
+<p>第三个例子稍微复杂一点，前面两个例子集合中的元素都是基本类型，而现实情况是，集合中的参数往往是一个<strong>对象</strong>我们常常需要对对象中的某个字段做累加计算，比如计算学生对象的总成绩。</p>
+<p>我们先来看for循环怎么做的：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过for循环对集合中的学生成绩字段进行累加</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 分数总和</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Double</span> <span class="title function_">calcTotalScoreByFor</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="type">double</span> <span class="variable">total</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (Student student : students) &#123;</span><br><span class="line">        total += student.getScore();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> total;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>要按前文的说法，“这样的代码充斥了样板代码，除了方法名，代码并不能直观的反应程序员的意图，程序员需要读完整个循环体才能理解”，但凡事不是绝对的，如果换做<code>reduce</code>操作：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * &lt;U&gt; U reduce(U identity,</span></span><br><span class="line"><span class="comment"> *                  BiFunction&lt;U, ? super T, U&gt; accumulator,</span></span><br><span class="line"><span class="comment"> *                  BinaryOperator&lt;U&gt; combiner);</span></span><br><span class="line"><span class="comment"> * 集合中的元素是&quot;学生&quot;对象，对学生的&quot;score&quot;分数字段进行累加</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 分数总和</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Double</span> <span class="title function_">calcTotalScoreByStreamReduce</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .reduce(Double.valueOf(<span class="number">0</span>),</span><br><span class="line">                    (total, student) -&gt; total + student.getScore(),</span><br><span class="line">                    (aDouble, aDouble2) -&gt; aDouble + aDouble2);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这样的代码，已经不是样板代码的问题了，是大部分程序员即使读十遍可能也不知道要表达什么含义。但是为了学习Stream我们还是要硬着头皮去理解它。</p>
+<p>Lambda表达式不好理解，过于简洁的语法，也代表更少的信息量，我们还是先将Lambda表达式还原成匿名内部类。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="type">Double</span> <span class="title function_">calcTotalScoreByStreamReduce</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .reduce(Double.valueOf(<span class="number">0</span>), <span class="keyword">new</span> <span class="title class_">BiFunction</span>&lt;Double, Student, Double&gt;() &#123;</span><br><span class="line">                <span class="meta">@Override</span></span><br><span class="line">                <span class="keyword">public</span> <span class="type">Double</span> <span class="title function_">apply</span><span class="params">(Double total, Student student)</span> &#123;</span><br><span class="line">                    <span class="keyword">return</span> total + student.getScore();</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;, <span class="keyword">new</span> <span class="title class_">BinaryOperator</span>&lt;Double&gt;() &#123;</span><br><span class="line">                <span class="meta">@Override</span></span><br><span class="line">                <span class="keyword">public</span> <span class="type">Double</span> <span class="title function_">apply</span><span class="params">(Double aDouble, Double aDouble2)</span> &#123;</span><br><span class="line">                    <span class="keyword">return</span> aDouble + aDouble2;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>reduce</code>的第三个重载方法<code>&lt;U&gt; U reduce(U identity, BiFunction&lt;U, ? super T, U&gt; accumulator, BinaryOperator&lt;U&gt; combiner);</code>一共有3个参数，与第一、二个重载方法不同的是，第一、第二个重载方法参数和返回类型都是泛型“T”，意思是入参和返回都是同一种数据类型。但在第三个例子中，入参是<code>Student</code>对象，返回却是<code>Double</code>，显然不能使用第一、二个重载方法。</p>
+<p>第三个重载方法的第一个参数类型是泛型“U”，它的返回类型也是泛型“U”，所以第一个参数类型，代表了返回的数据类型，我们必须将第一个类型定义为<code>Double</code>，<strong>例子中的入参是<code>Double.valueOf(0)</code>表示了累加的初始值为0，且返回值是<code>Double</code>类型</strong>。第二个参数可以简单理解为“应该如何计算，累加还是累乘”的计算模型。最难理解的是第三个参数，因为前两个参数类型看起来已经能满足我们的需求，为什么还有第三个参数呢？</p>
+<p>当我在第三个参数中加上一句输出时，发现它确实没有用。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="type">Double</span> <span class="title function_">calcTotalScoreByStreamReduce</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .reduce(Double.valueOf(<span class="number">0</span>), <span class="keyword">new</span> <span class="title class_">BiFunction</span>&lt;Double, Student, Double&gt;() &#123;</span><br><span class="line">                <span class="meta">@Override</span></span><br><span class="line">                <span class="keyword">public</span> <span class="type">Double</span> <span class="title function_">apply</span><span class="params">(Double total, Student student)</span> &#123;</span><br><span class="line">                    <span class="keyword">return</span> total + student.getScore();</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;, <span class="keyword">new</span> <span class="title class_">BinaryOperator</span>&lt;Double&gt;() &#123;</span><br><span class="line">                <span class="meta">@Override</span></span><br><span class="line">                <span class="keyword">public</span> <span class="type">Double</span> <span class="title function_">apply</span><span class="params">(Double aDouble, Double aDouble2)</span> &#123;</span><br><span class="line">                    System.out.println(<span class="string">&quot;第三个参数的作用&quot;</span>);</span><br><span class="line">                    <span class="keyword">return</span> aDouble + aDouble2;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>控制台没有输出“第三个参数的作用”，改变它的返回值最终结果也没有任何改变，这的确表示它<strong>真的没有用</strong>。</p>
+<p>第三个参数在这里的确没有用，这是因为我们目前所使用的Stream流是串行操作，它在<strong>并行Stream流</strong>中发挥的是<strong>多路合并</strong>的作用，在下一章会继续介绍并行Stream流，这里就不再多做介绍。</p>
+<p>对于<code>reduce</code>操作，我的个人看法是，<strong>不建议在现实中使用</strong>。如果你有累加、求最大值、最小值的需求，Stream封装了更简单的方法。如果是特殊的计算，不如直接按for循环实现，如果一定要使用Stream对学生成绩求和也不妨换一个思路。</p>
+<p>前面提到<code>map</code>方法可以将集合中的元素类型转换为另一种类型，那我们就能把学生的集合转换为分数的集合，再调用<code>reduce</code>的第一个重载方法计算总和：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 先使用map将学生集合转换为分数的集合</span></span><br><span class="line"><span class="comment"> * 再使用reduce调用第一个重载方法计算总和</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 分数总和</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Double</span> <span class="title function_">calcTotalScoreByStreamMapReduce</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .map(Student::getScore)</span><br><span class="line">            .reduce((total, score) -&gt; total + score).get();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="min"><a href="#min" class="headerlink" title="min"></a>min</h4><p><code>min</code>方法能返回集合中的最小值。它接收一个<code>Comparator</code>对象，Java8对<code>Comparator</code>接口提供了新的静态方法<code>comparing</code>，这个方法返回<code>Comparator</code>对象，以前我们需要手动实现<code>compare</code>比较，现在我们只需要调用<code>Comparator.comparing</code>静态方法即可。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream min计算集合中的最小值</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> numbers 集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 最小值</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Integer</span> <span class="title function_">minByStreamMin</span><span class="params">(List&lt;Integer&gt; numbers)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> numbers.stream()</span><br><span class="line">                  .min(Comparator.comparingInt(Integer::intValue)).get();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>Comparator.comparingInt</code>用于比较int类型数据。因为集合中的元素是Integer类型，所以我们传入Integer类型的iniValue方法。如果集合中是对象类型，我们直接调用<code>Comparator.comparing</code>即可。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 通过Stream min计算学生集合中的最低成绩</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 最低成绩</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Double</span> <span class="title function_">minScoreByStreamMin</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="type">Student</span> <span class="variable">minScoreStudent</span> <span class="operator">=</span> students.stream()</span><br><span class="line">            .min(Comparator.comparing(Student::getScore)).get();</span><br><span class="line">    <span class="keyword">return</span> minScoreStudent.getScore();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="max"><a href="#max" class="headerlink" title="max"></a>max</h4><p>和<code>min</code>的用法相同，含义相反取最大值。这里不再举例。</p>
+<h4 id="summaryStatistics"><a href="#summaryStatistics" class="headerlink" title="summaryStatistics"></a>summaryStatistics</h4><p>求和操作也是常用的操作，利用<code>reduce</code>会让代码晦涩难懂，特别是复杂的对象类型。</p>
+<p>好在Streaam提供了求和计算的简便方法——<code>summaryStatistics</code>，这个方法并不是Stream对象提供，而是<code>IntStream</code>，可以把它当做处理基本类型的流，同理还有<code>LongStream</code>、<code>DoubleStream</code>。</p>
+<p><code>summaryStatistics</code>方法也不光是只能求和，它还能求最小值、最大值。</p>
+<p>例如我们求学生成绩的平均分、总分、最高分、最低分。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 学生类型的集合常用计算</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">void</span> <span class="title function_">calc</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="type">DoubleSummaryStatistics</span> <span class="variable">summaryStatistics</span> <span class="operator">=</span> students.stream()</span><br><span class="line">            .mapToDouble(Student::getScore)</span><br><span class="line">            .summaryStatistics();</span><br><span class="line">    System.out.println(<span class="string">&quot;平均分：&quot;</span> + summaryStatistics.getAverage());</span><br><span class="line">    System.out.println(<span class="string">&quot;总分：&quot;</span> + summaryStatistics.getSum());</span><br><span class="line">    System.out.println(<span class="string">&quot;最高分：&quot;</span> + summaryStatistics.getMax());</span><br><span class="line">    System.out.println(<span class="string">&quot;最低分：&quot;</span> + summaryStatistics.getMin());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>返回的<code>summaryStatistics</code>包含了我们想要的所有结果，不需要我们单独计算。<code>mapToDouble</code>方法将Stream流按“成绩”字段组合成新的<code>DoubleStream</code>流，<code>summaryStatistics</code>方法返回的<code>DoubleSummaryStatistics</code>对象为我们提供了常用的计算。</p>
+<p>灵活运用好<code>summaryStatistics</code>，一定能给你带来更少的bug和更高效的编码。</p>
+<h2 id="3-Collectors"><a href="#3-Collectors" class="headerlink" title="3 Collectors"></a>3 Collectors</h2><p>前面的大部分操作都是以<code>collect(Collectors.toList())</code>结尾，看多了自然也大概猜得到它是将流转换为集合对象。最大的功劳当属Java8新提供的类——<code>Collectors</code>收集器。</p>
+<p><code>Collectors</code>不但有<code>toList</code>方法能将流转换为集合，还包括<code>toMap</code>转换为Map数据类型，还能<strong>分组</strong>。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 将学生类型的集合转换为只包含名字的集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 学生姓名集合</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">List</span>&lt;String&gt; <span class="title function_">translateNames</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">                   .map(Student::getStudentName)</span><br><span class="line">                   .collect(Collectors.toList());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 将学生类型的集合转换为Map类型，key=学号，value=学生</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 学生Map</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Map</span>&lt;Long, Student&gt; <span class="title function_">translateStudentMap</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .collect(Collectors.toMap(Student::getStudentNumber, student -&gt; student));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 按学生的学号对学生集合进行分组返回Map，key=学生学号，value=学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@param</span> students 学生集合</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@return</span> 按学号分组的Map</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">Map</span>&lt;Long, List&lt;Student&gt;&gt; <span class="title function_">studentGroupByStudentNumber</span><span class="params">(List&lt;Student&gt; students)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> students.stream()</span><br><span class="line">            .collect(Collectors.groupingBy(Student::getStudentNumber));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>以上转自博客园<a target="_blank" rel="noopener" href="https://www.cnblogs.com/yulinfeng/">CoderBuff</a></p>
+</blockquote>
+<h1 id="Java-Stream-iterate-方法及代码示例"><a href="#Java-Stream-iterate-方法及代码示例" class="headerlink" title="Java Stream.iterate() 方法及代码示例"></a>Java Stream.iterate() 方法及代码示例</h1><p>生成一个通过将给定的函数迭代应用到初始元素而生成的有序的流.</p>
+<h3 id="初见版本"><a href="#初见版本" class="headerlink" title="初见版本"></a>初见版本</h3><h3 id="定义"><a href="#定义" class="headerlink" title="定义"></a>定义</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">public static &lt;T&gt; Stream&lt;T&gt; iterate(T seed, Predicate&lt;? super T&gt; hasNext, UnaryOperator&lt;T&gt; next)</span><br></pre></td></tr></table></figure>
+
+<p>或</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">public static &lt;T&gt; Stream&lt;T&gt; iterate(T seed, UnaryOperator&lt;T&gt; f)</span><br></pre></td></tr></table></figure>
+
+<h3 id="参数"><a href="#参数" class="headerlink" title="参数"></a>参数</h3><table>
+<thead>
+<tr>
+<th>参数类型</th>
+<th>参数名称</th>
+<th>参数描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>T</code></td>
+<td>seed</td>
+<td>初始化的元素</td>
+</tr>
+<tr>
+<td><code>Predicate&lt;? super T&gt;</code></td>
+<td>hasNext</td>
+<td>应用于元素以确定流何时必须终止的断言</td>
+</tr>
+<tr>
+<td><code>UnaryOperator&lt;T&gt;</code></td>
+<td>next</td>
+<td>作用于前一个元素以生成新元素的函数</td>
+</tr>
+<tr>
+<td><code>UnaryOperator&lt;T&gt;</code></td>
+<td>f</td>
+<td>作用于前一个元素以生成新元素的函数</td>
+</tr>
+<tr>
+<td><code>类型参数</code></td>
+<td>T</td>
+<td>流元素的类型</td>
+</tr>
+</tbody></table>
+<h3 id="返回值"><a href="#返回值" class="headerlink" title="返回值"></a>返回值</h3><p>返回一个新的有序的流</p>
+<h3 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h3><p>如果使用了提供可终结流的断言的方法时, 则当断言返回 false 流终结.</p>
+<p>如果使用的方法不包含可可终结流的断言, 则返回的流是无限的.</p>
+<h3 id="注意事项"><a href="#注意事项" class="headerlink" title="注意事项"></a>注意事项</h3><p>该方法生成的每一个流的元素都受到前一个元素的影响, 如果是第一个元素则受到初始化的元素 seed 的影响</p>
+<h3 id="示例"><a href="#示例" class="headerlink" title="示例"></a>示例</h3><h4 id="使用迭代生成一个流的示例"><a href="#使用迭代生成一个流的示例" class="headerlink" title="使用迭代生成一个流的示例"></a>使用迭代生成一个流的示例</h4><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.yi21.stream;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.util.function.Predicate;</span><br><span class="line"><span class="keyword">import</span> java.util.function.UnaryOperator;</span><br><span class="line"><span class="keyword">import</span> java.util.stream.Stream;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Yi21StreamIterate</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="type">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        </span><br><span class="line">        <span class="type">Predicate</span>&lt;Integer&gt; <span class="variable">isPositive</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Predicate</span>&lt;&gt;()&#123;</span><br><span class="line"></span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">test</span><span class="params">(Integer t)</span> &#123;</span><br><span class="line">                <span class="keyword">return</span> t &gt; <span class="number">0</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            </span><br><span class="line">        &#125;;</span><br><span class="line"></span><br><span class="line">        <span class="type">UnaryOperator</span>&lt;Integer&gt; <span class="variable">minus</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">UnaryOperator</span>&lt;&gt;()&#123;</span><br><span class="line"></span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> <span class="type">Integer</span> <span class="title function_">apply</span><span class="params">(Integer t)</span> &#123;</span><br><span class="line">                <span class="keyword">return</span> t - <span class="number">1</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            </span><br><span class="line">        &#125;;</span><br><span class="line"></span><br><span class="line">        <span class="type">Stream</span>&lt;Integer&gt; <span class="variable">stream</span> <span class="operator">=</span> Stream.iterate(<span class="number">3</span>, isPositive, minus);</span><br><span class="line">        stream.forEach(System.out::println);</span><br><span class="line"></span><br><span class="line">        System.out.println(<span class="string">&quot;以下将生成一个无限的流.&quot;</span>);</span><br><span class="line"></span><br><span class="line">        stream = Stream.iterate(<span class="number">3</span>, minus);</span><br><span class="line">        stream.forEach(System.out::println);</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>执行结果为 :</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">3</span><br><span class="line">2</span><br><span class="line">1</span><br><span class="line">以下将生成一个无限的流.</span><br><span class="line">3</span><br><span class="line">2</span><br><span class="line">1</span><br><span class="line">0</span><br><span class="line">-1</span><br><span class="line">.....</span><br><span class="line">//直到终止执行程序</span><br></pre></td></tr></table></figure>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://qinglt.github.io">情话dr</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://qinglt.github.io/posts/fe7403cd/">https://qinglt.github.io/posts/fe7403cd/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://qinglt.github.io" target="_blank">情话dr の Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/stream%E6%B5%81/">stream流</a></div><div class="post-share"><div class="social-share" data-image="/images/articles_bg03.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/192b6bf4/" title="RabbitMQ安装"><img class="cover" src="/images/articles_bg07.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">RabbitMQ安装</div></div><div class="info-2"><div class="info-item-1">一、下载安装Erlang 因为RabbitMQ是使用Erlang开发的，所以安装RabbitMQ的前提需要安装Erlang 下载地址：Erlang Programming Language    一路next即可，有需要可以改个安装路径 注意：安装路径不能有中文和空格   新增系统变量：  名称：ERLANG_HOME 值：D:\Program Files\erl-25.0（刚才安装的地址）  编辑path变量，新增：%ERLANG_HOME%\bin  二、下载安装RabbitMQ 下载地址：Downloading and Installing RabbitMQ — RabbitMQ     安装前注意：新建环境变量（这个很重要，不然如果你电脑是中文名的话，最后启动不了） 1在你的电脑，系统变量那里添加一个RABBITMQ_BASE  ，变量路径为一个不含英文的路径 比如 E:\rabbit  一路next即可，有需要可以改个安装路径  注意：安装路径不能有中文和空格 三、Rabbitmq 管理插件启动，可视化界面rabbitmq-plugins enable rabbitmq...</div></div></div></a><a class="pagination-related" href="/posts/a9cc7123/" title="综合评审功能实现过程中的问题记录"><img class="cover" src="/images/articles_bg03.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">综合评审功能实现过程中的问题记录</div></div><div class="info-2"><div class="info-item-1">bug1-往集合中添加对象 问题描述：这样添加最后zDataList中的zData都是同一个，为最后一次改变的zData值  12345678ZData zData = new Zdata();List&lt;ZData&gt; zDataList = new ArrayList&lt;&gt;();for (ZIndicatorFileVo zIndicatorFileVo : zIndicatorFileVoListCopy) &#123;    zData.setIndicatorId(zIndicatorFileVo.getId());    zDataList.add(zData);&#125;   思考解决：1、新建一个zData对象，失败，效果一样 ​ 2、深克隆，成功解决  12345678List&lt;ZData&gt; zDataList2 = new ArrayList&lt;&gt;();for (ZIndicatorFileVo zIndicatorFileVo : zIndicatorFileVoListCopy) &#123;    // 需要深克...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/default.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">情话dr</div><div class="author-info-description">爱折腾，但又很懒...</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">22</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">20</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">10</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/qinglt"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/qinglt" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="tencent://message/?uin=1351581680" target="_blank" title="QQ"><i class="fab fa-qq" style="color: #12b7f5;"></i></a><a class="social-icon" href="mailto:qing943986@qq.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">月亮很亮，亮也没用，没用也亮
+我在想你，想你没用，没用也想
+</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Stream%E6%B5%81"><span class="toc-number">1.</span> <span class="toc-text">Stream流</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E8%BF%AD%E4%BB%A3"><span class="toc-number">1.1.</span> <span class="toc-text">1 迭代</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Stream"><span class="toc-number">1.2.</span> <span class="toc-text">2 Stream</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%88%9B%E5%BB%BA"><span class="toc-number">1.2.1.</span> <span class="toc-text">2.1 创建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E4%BD%BF%E7%94%A8"><span class="toc-number">1.2.2.</span> <span class="toc-text">2.2 使用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E5%B8%B8%E7%94%A8%E7%9A%84Stream%E6%93%8D%E4%BD%9C"><span class="toc-number">1.2.3.</span> <span class="toc-text">2.3 常用的Stream操作</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#map"><span class="toc-number">1.2.3.1.</span> <span class="toc-text">map</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#filter"><span class="toc-number">1.2.3.2.</span> <span class="toc-text">filter</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#sorted"><span class="toc-number">1.2.3.3.</span> <span class="toc-text">sorted</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#reduce"><span class="toc-number">1.2.3.4.</span> <span class="toc-text">reduce</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#min"><span class="toc-number">1.2.3.5.</span> <span class="toc-text">min</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#max"><span class="toc-number">1.2.3.6.</span> <span class="toc-text">max</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#summaryStatistics"><span class="toc-number">1.2.3.7.</span> <span class="toc-text">summaryStatistics</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Collectors"><span class="toc-number">1.3.</span> <span class="toc-text">3 Collectors</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Java-Stream-iterate-%E6%96%B9%E6%B3%95%E5%8F%8A%E4%BB%A3%E7%A0%81%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.</span> <span class="toc-text">Java Stream.iterate() 方法及代码示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E8%A7%81%E7%89%88%E6%9C%AC"><span class="toc-number">2.1.</span> <span class="toc-text">初见版本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89"><span class="toc-number">2.2.</span> <span class="toc-text">定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0"><span class="toc-number">2.3.</span> <span class="toc-text">参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%94%E5%9B%9E%E5%80%BC"><span class="toc-number">2.4.</span> <span class="toc-text">返回值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%B4%E6%98%8E"><span class="toc-number">2.5.</span> <span class="toc-text">说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-number">2.6.</span> <span class="toc-text">注意事项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.7.</span> <span class="toc-text">示例</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%BF%AD%E4%BB%A3%E7%94%9F%E6%88%90%E4%B8%80%E4%B8%AA%E6%B5%81%E7%9A%84%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.7.1.</span> <span class="toc-text">使用迭代生成一个流的示例</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/8f2a1c6d/" title="XfyQQ-bot：在 512M 内存的随身 WiFi 上跑一个会自己聊天的 QQ 机器人"><img src="/images/26/12/dafeiyu-avatar-2579-512_01a24bfeb9ed2708aaa5b1eac156452f.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="XfyQQ-bot：在 512M 内存的随身 WiFi 上跑一个会自己聊天的 QQ 机器人"/></a><div class="content"><a class="title" href="/posts/8f2a1c6d/" title="XfyQQ-bot：在 512M 内存的随身 WiFi 上跑一个会自己聊天的 QQ 机器人">XfyQQ-bot：在 512M 内存的随身 WiFi 上跑一个会自己聊天的 QQ 机器人</a><time datetime="2026-12-20T01:30:00.000Z" title="发表于 2026-12-20 09:30:00">2026-12-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/4feb191c/" title="rabbitmq-bug解决"><img src="/images/articles_bg09.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="rabbitmq-bug解决"/></a><div class="content"><a class="title" href="/posts/4feb191c/" title="rabbitmq-bug解决">rabbitmq-bug解决</a><time datetime="2022-09-15T02:09:28.000Z" title="发表于 2022-09-15 10:09:28">2022-09-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/23c618c1/" title="Mac上Idea启动慢"><img src="/images/articles_bg03.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Mac上Idea启动慢"/></a><div class="content"><a class="title" href="/posts/23c618c1/" title="Mac上Idea启动慢">Mac上Idea启动慢</a><time datetime="2022-09-14T06:29:29.000Z" title="发表于 2022-09-14 14:29:29">2022-09-14</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/eea16abf/" title="百度人脸识别Api"><img src="/images/articles_bg04.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="百度人脸识别Api"/></a><div class="content"><a class="title" href="/posts/eea16abf/" title="百度人脸识别Api">百度人脸识别Api</a><time datetime="2022-06-06T12:53:49.000Z" title="发表于 2022-06-06 20:53:49">2022-06-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/875ed921/" title="mybatis字段回填"><img src="/images/articles_bg04.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="mybatis字段回填"/></a><div class="content"><a class="title" href="/posts/875ed921/" title="mybatis字段回填">mybatis字段回填</a><time datetime="2022-05-30T13:29:54.000Z" title="发表于 2022-05-30 21:29:54">2022-05-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2020 - 2026 By 情话dr</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div><div class="footer_custom_text">丿爱意随风起丶</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-mapping":"pathname","data-strict":"0","data-reactions-enabled":"1","data-emit-metadata":"0","data-input-position":"top","data-lang":"zh-CN","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'qinglt/blog-comments',
+      'data-repo-id': 'R_kgDOHQFCRg',
+      'data-category-id': 'DIC_kwDOHQFCRs4DN6Td',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>
